@@ -6,12 +6,13 @@ permissions:
   contents: read
 jobs:
   ipa:
-    runs-on: macos-15-intel
+    strategy: {fail-fast: false, matrix: {os: [macos-latest, macos-15-intel, macos-14]}}
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - run: bash build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: Tourenplan-IPA
+          name: Tourenplan-IPA-${{ matrix.os }}
           path: Tourenplan.ipa
           if-no-files-found: error
