@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tourenplan Müllabfuhr</title>
+<script>try{document.documentElement.dataset.mode=JSON.parse(NSTORE['mt-mode'])||'light'}catch{}</script>
+<style>
+:root{color-scheme:light;--bg:light-dark(#fff,#121418);--card:light-dark(#fff,#1c1f26);--ink:light-dark(#14213d,#f5f6f8);--soft:light-dark(#5b6579,#b5bbc7);--line:light-dark(#e6e8ed,#343945);--field:light-dark(#f4f5f7,#2a2e38);--or:#ff7a1a;--navy:#0b2560;--blue:light-dark(#1a56f0,#2f66f5);--num:light-dark(#1a56f0,#8fb0ff);--cl:light-dark(#b9c4da,#77839c);--warn:light-dark(#ffe6d1,#5c2f12);--sh:0 8px 24px light-dark(#14213d14,#0005)}
+:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--ink);font:400 17px/1.5 -apple-system,system-ui,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0}.soft{color:var(--soft);font-size:15px}
+.w{max-width:820px;margin:auto;padding:0 16px}
+button,.btn{font:600 17px/1.2 -apple-system,system-ui,Arial,sans-serif;min-height:50px;padding:10px 20px;border:0;border-radius:16px;background:var(--field);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;transition:transform .12s}
+button:active,.btn:active{transform:scale(.97)}
+.main{background:var(--blue);color:#fff}
+.go{background:var(--or);color:var(--navy)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input,select,textarea{font:500 17px/1.3 -apple-system,system-ui,Arial,sans-serif;color:inherit;background:var(--field);border:2px solid transparent;border-radius:14px;padding:10px 14px;min-height:50px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:0}
+::placeholder{color:var(--soft);opacity:1}
+label{font-size:15px;color:var(--soft);display:grid;gap:4px}label>*{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--or);color:var(--navy);padding:calc(10px + env(safe-area-inset-top,8px)) 0 58px;border-radius:0 0 32px 32px;overflow:hidden}
+header .w{display:grid;gap:14px}
+header .row{justify-content:space-between}header h1{flex:1 1 165px}
+header h1{font-size:clamp(28px,7vw,40px);overflow-wrap:anywhere}
+header button{background:#fff;color:var(--navy);flex:none;min-height:44px;padding:8px 16px;border-radius:99px;font-size:16px}
+#truck{display:block;width:min(100%,460px);margin:0 auto -58px}
+#prog{display:grid;gap:8px}
+#bar,.mini{height:12px;border-radius:99px;background:#fff;overflow:hidden}
+#bar i,.mini i{display:block;height:100%;border-radius:99px;background:#1a56f0;transition:width .3s}
+.mini{height:8px;background:var(--field)}.mini i{background:var(--or)}
+#prog p{font-weight:600}
+</style>
+<header><div class="w">
+  <div class="row"><h1 id="title">Tourenplan</h1><div class="hr"><button id="home" data-a="home" hidden>Touren</button><button id="mode" data-a="mode"></button></div></div>
+  <div id="prog" hidden><div id="bar"><i></i></div><p id="ptext"></p></div>
+  <svg id="truck" viewBox="0 0 460 170" aria-hidden="true" hidden>
+   <path d="M0 160V96h34V70h40v30h30V56h46v44h60V78h44v22h50V62h40v38h36V84h80v76z" fill="#ff9a4d"/>
+   <rect y="150" width="460" height="20" fill="#0b2560"/>
+   <path d="M96 46q0-14 14-14h166q12 0 12 12v88H84V86z" fill="#fff"/><path d="M84 104h204v28H84z" fill="#d5def4"/>
+   <path d="M96 46 84 86v46h34V32h-8q-14 0-14 14z" fill="#1a56f0"/><path d="M118 72h170v12H118z" fill="#1a56f0"/>
+   <path d="M292 52h52q12 0 17 11l15 33q4 8 4 16v20h-88z" fill="#1a56f0"/><path d="M306 64h34q7 0 10 7l11 25h-55z" fill="#d9e6ff"/><path d="M366 112h14v10h-14z" fill="#fff"/>
+   <g fill="#0b2560"><circle cx="132" cy="136" r="20"/><circle cx="182" cy="136" r="20"/><circle cx="336" cy="136" r="20"/></g><g fill="#fff"><circle cx="132" cy="136" r="8"/><circle cx="182" cy="136" r="8"/><circle cx="336" cy="136" r="8"/></g>
+   <path d="M30 104h36l-4 48H34z" fill="#1a56f0"/><path d="M26 96h44v9H26z" fill="#0b2560"/><circle cx="38" cy="151" r="6" fill="#0b2560"/>
+   <path d="M402 104h36l-4 48h-28z" fill="#fff"/><path d="M398 96h44v9h-44z" fill="#0b2560"/><circle cx="430" cy="151" r="6" fill="#0b2560"/></svg>
+</div></header>
+
+<style>
+main{padding:0 0 130px;margin-top:-34px;position:relative}
+main .w{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.sign{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:22px 24px;box-shadow:var(--sh);overflow:hidden}
+.sign h2{color:var(--num)}
+.wx{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px 22px;box-shadow:var(--sh);display:grid;gap:14px}
+.wx .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}.wx .hd button{min-height:44px;padding:8px 14px;font-size:15px;flex:none}
+.now{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.now svg{width:76px;height:76px;flex:none}.now b{font-size:52px;line-height:1;color:var(--num);letter-spacing:-.03em}.now div{flex:1 1 150px}
+.hrs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center;font-size:15px;gap:4px}.hrs svg{width:34px;height:34px;display:block;margin:4px auto}.hrs b{display:block}
+.wx.s{padding:10px 18px;grid-template-columns:40px minmax(0,1fr);align-items:center}.wx.s svg{width:40px;height:40px}
+.soft a{color:inherit}
+.sign h2{font-size:clamp(34px,9vw,54px);overflow-wrap:anywhere;hyphens:auto}
+.sign p{margin-top:8px;font-size:18px}.hr{display:flex;gap:8px;flex:none}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:12px}
+.pl{background:var(--card);color:var(--num);border:2px solid var(--blue);border-radius:22px;min-height:94px;padding:8px 4px;display:grid;gap:4px;align-content:center;justify-items:center}
+.pl b{font-size:32px;font-weight:700;line-height:1;overflow-wrap:anywhere}
+.pl.long b{font-size:22px}
+.pl span{font-size:14px;font-weight:500;color:var(--ink)}
+.pl.ok{background:var(--field);border-color:transparent;color:var(--soft)}.pl.ok span{color:var(--soft)}
+.pl.ok span::before{content:"✓ "}
+.pl.pr{background:var(--warn);border-color:var(--or);color:var(--ink)}
+.on{background:var(--or);color:var(--navy)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.route{list-style:none;margin:0 0 0 9px;padding:0;border-left:4px solid var(--line)}
+.route button{background:none;border-radius:0 16px 16px 0;width:100%;justify-content:space-between;text-align:left;padding:12px 12px 12px 24px;position:relative;font-weight:500}
+.route button::before{content:"";position:absolute;left:-13px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--bg);border:4px solid var(--blue)}
+.route .fin button::before{background:var(--blue)}.route .fin button{color:var(--soft)}
+.route .cur button{background:var(--field);font-weight:700}.route .cur button::before{background:var(--or);border-color:var(--bg);box-shadow:0 0 0 3px var(--or)}
+.route button span:last-child{flex:none;font-size:15px}
+.list{display:grid;gap:16px}
+.tour,.blk,.box{background:var(--card);border-radius:28px;padding:20px;display:grid;gap:14px;box-shadow:var(--sh);border:1px solid var(--line)}
+.tour h2{font-size:28px;overflow-wrap:anywhere}
+.tour .main{width:100%}.tour .row>.quiet{flex:1}
+.big{font-size:18px;min-height:60px;border-radius:20px}
+.blk{padding:14px;gap:10px;border-radius:24px}
+.top{display:flex;gap:6px}.top button,.n button{min-width:44px;padding:0;flex:none}
+.top input{font-weight:600}
+.n{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;align-items:end}
+.q input{background:var(--warn);border-color:var(--or)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+#dock{position:fixed;inset:auto 0 0;background:var(--bg);border-radius:24px 24px 0 0;box-shadow:0 -6px 24px light-dark(#0b256022,#0006);padding:12px 0 max(12px,env(safe-area-inset-bottom,0px))}
+#dock .w{display:flex;gap:10px}#dock .w>*{flex:1}
+#toast{position:fixed;left:16px;right:16px;bottom:104px;max-width:520px;margin:auto;background:var(--navy);color:#fff;border:1px solid var(--line);border-radius:20px;padding:10px 10px 10px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#toast button{background:#fff;color:var(--navy);min-height:44px}
+dialog{border:0;border-radius:28px;background:var(--card);color:var(--ink);padding:24px;width:min(420px,calc(100vw - 32px))}
+dialog::backdrop{background:#0b2560b0}dialog div{display:grid;gap:10px;margin-top:16px}
+.note{background:var(--warn);border-radius:16px;padding:12px 16px}
+</style>
+<main><div class="w" id="app"><p class="soft">Touren werden geladen …</p></div></main>
+<div id="dock" hidden><div class="w"></div></div>
+<div id="toast" role="status" hidden><span></span><button data-a="undo">Rückgängig</button></div>
+<dialog id="dlg"></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), app=$('app'), dock=$('dock'), dlg=$('dlg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+/* Brücke zur nativen App */
+const NS=window.NSTORE||{}, waits={}; let nid=0;
+window.__r=(id,ok,v)=>{const w=waits[id];delete waits[id];w&&w[ok?0:1](ok?v:{code:v})};
+const N=(cmd,arg=null)=>new Promise((a,b)=>{const id=++nid;waits[id]=[a,b];window.webkit.messageHandlers.app.postMessage({id,cmd,arg})});
+const LS={get(k,d){try{return (k in NS?JSON.parse(NS[k]):null)??d}catch{return d}},set(k,v){const j=JSON.stringify(v);if(NS[k]===j)return;NS[k]=j;N('set',{k,v:j}).catch(()=>{})}};
+const KINDS=['Restmüll','Bio','Papier','Gelbe Tonne','Sperrmüll','Gemischt'];
+const REASONS=['Nicht bereitgestellt','Falsch befüllt','Überfüllt','Zufahrt zugeparkt','Behälter beschädigt'];
+let T=LS.get('mt-tours',{});
+let S={view:'home',id:null,cur:null,draft:null}, prob=false, undo=null, busy='', msg='', dbNote='';
+
+/* ---------- Text einlesen ---------- */
+function parseText(txt){
+  const out=[]; const add=(s,nr,c,q)=>{s=s.trim().replace(/[:,;]+$/,'');let b=out.at(-1);
+    if(!b||b.s.toLowerCase()!==s.toLowerCase())out.push(b={s,n:[]});
+    b.n.push({i:uid(),nr:nr.replace(/\s+/g,''),c:c||1,q:q||!nr})};
+  const item=(s,x)=>{x=x.trim();if(!x)return;
+    const m=x.match(/^(\d+\s?[a-z]?(?:\s?[-–\/]\s?\d*\s?[a-z]?)?)\s*(?:\((\d+)\)|\s(\d+))?$/i);
+    m?add(s,m[1],+(m[2]||m[3]||1)):add(s,x,1,true)};
+  for(let l of txt.split(/\r?\n/)){
+    l=l.trim().replace(/^[-•*]\s+/,'').replace(/^\d+[.)]\s+(?=\p{L})/u,''); if(!l)continue;
+    const cells=l.split(/\t|;|\|/).map(c=>c.trim()).filter(Boolean);
+    if(cells.length>1&&cells.some(c=>/^(stra(ß|ss)e|stra(ß|ss)enname|str\.?)$/i.test(c)))continue;
+    while(cells.length>2&&!/\p{L}{2}/u.test(cells[0])&&/\p{L}{2}/u.test(cells[1]))cells.shift();
+    if(cells.length>1&&/\p{L}{2}/u.test(cells[0])){
+      
+      const e=cells[0].match(/^(.*\p{L}\.?)\s+(\d+\s?[a-z]?(?:\s?[-–\/]\s?\d+\s?[a-z]?)?)$/iu);
+      const [s,nr,c]=e?[e[1],e[2],cells[1]]:cells; const k=parseInt((c||'').replace(/^\D+/,''));
+      add(s,nr,k||1,!/^\d/.test(nr)||(c&&!k)); continue}
+    l=l.replace(/(\d+)\s*(?:behälter|tonnen?|stück|stk\.?|mülltonnen?)(?=\W|$)/gi,'($1)')
+       .replace(/\s(\d+)\s?[x×](?=\W|$)/gi,' ($1)').replace(/\s?[x×]\s?(\d+)/gi,' ($1)')
+       .replace(/(\d\s?[a-z]?)\s*[:=]\s*(\d+)\s*$/i,'$1 ($2)').replace(/\s*[-–:]\s*\(/g,' (').replace(/\(\((\d+)\)\)/g,'($1)');
+    if(/^\d/.test(l)&&!/\p{L}{2}/u.test(l)&&out.length){const b=out.at(-1);if(b.n.length===1&&!b.n[0].nr)b.n=[];l.split(/[,+]/).forEach(x=>item(out.at(-1).s,x));continue}
+    let hit=false;
+    for(const m of l.matchAll(/[\s:,]\d/g)){const rest=l.slice(m.index+1),s=l.slice(0,m.index);
+      if(/^[\d\s,()\-–\/+a-z]*$/i.test(rest)&&!/[a-z]{2,}/i.test(rest)&&/\p{L}/u.test(s)){rest.split(/[,+]/).forEach(x=>item(s,x));hit=true;break}}
+    if(!hit)add(l,'',1,true);
+  }
+  return out;
+}
+
+/* ---------- Tour-Logik ---------- */
+const segs=t=>{const o=[];for(const p of t.stops){const b=o.at(-1);b&&b.s.toLowerCase()===p.s.toLowerCase()?b.n.push(p):o.push({s:p.s,n:[p]})}return o};
+const st=(t,p)=>(t.st||{})[p.i];
+const open=(t,g)=>g.n.filter(p=>!st(t,p));
+const sum=a=>a.reduce((x,p)=>x+(+p.c||0),0);
+const stats=t=>{const d=t.stops.filter(p=>st(t,p)&&!st(t,p).p);return{all:t.stops.length,hand:t.stops.filter(p=>st(t,p)).length,bins:sum(t.stops),done:sum(d),pr:t.stops.filter(p=>st(t,p)?.p)}};
+const beh=n=>n+" Behälter";
+const addr=(t,s,nr)=>{const [a,...o]=s.split(','),n=(String(nr||'').match(/^\d+\s?[a-z]?/i)||[''])[0];return (a.trim()+' '+n).trim()+', '+(o.join(',').trim()||t.city||'')};
+const segAddr=(t,g)=>addr(t,g.s,(open(t,g)[0]||g.n[0]).nr);
+const navUrl=(to,via=[])=>'https://www.google.com/maps/dir/?api=1&travelmode=driving'+(via.length?'':'&dir_action=navigate')+'&destination='+encodeURIComponent(to)+(via.length?'&waypoints='+encodeURIComponent(via.join('|')):'');
+const tour=()=>T[S.id];
+function curSeg(t){const g=segs(t);let k=S.cur;if(k==null||!g[k]){k=g.findIndex(x=>open(t,x).length);if(k<0)k=g.length-1}return k}
+function nextOpen(t,k){const g=segs(t);for(let j=1;j<=g.length;j++){const x=(k+j)%g.length;if(open(t,g[x]).length)return x}return -1}
+
+/* ---------- Speichern auf dem iPhone ---------- */
+function keep(){const o={};for(const k in T)if(!T[k].demo)o[k]=T[k];LS.set('mt-tours',o);LS.set('mt-ui',S)}
+function touch(t){t.upd=Date.now();keep()}
+/* ---------- Hell/Dunkel und Wetter ---------- */
+const dark=()=>document.documentElement.dataset.mode==='dark';
+const modeBtn=()=>{$('mode').textContent=dark()?'Hell':'Dunkel';$('mode').setAttribute('aria-label',dark()?'Helles Design einschalten':'Dunkles Design einschalten')};
+
+const ART={sonne:'Sonnig',heiter:'Heiter',wolken:'Bewölkt',regen:'Regen',schnee:'Schnee',gewitter:'Gewitter',nebel:'Nebel',wind:'Windig'};
+const SUN='<circle cx="24" cy="24" r="10" fill="#ff7a1a"/><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.500 10.500l3.600 3.600M33.900 33.900l3.600 3.600M37.500 10.500l-3.600 3.600M14.100 33.900l-3.600 3.600" stroke="#ff7a1a" stroke-width="3.500" stroke-linecap="round"/>',
+ CL='<path d="M14 34a8 8 0 0 1 0-16 11 11 0 0 1 21-1 8.500 8.500 0 0 1 0 17z" fill="var(--cl)"/>';
+const ICON={sonne:SUN,heiter:'<circle cx="32" cy="16" r="9" fill="#ff7a1a"/>'+CL,wolken:CL,regen:CL+'<path d="M16 38l-2 5M25 38l-2 5M34 38l-2 5" stroke="var(--num)" stroke-width="3" stroke-linecap="round"/>',schnee:CL+'<g fill="var(--num)"><circle cx="15" cy="41" r="2.500"/><circle cx="24" cy="43" r="2.500"/><circle cx="33" cy="41" r="2.500"/></g>',gewitter:CL+'<path d="M26 29l-7 10h6l-2 8 8-11h-6z" fill="#ff7a1a"/>',nebel:'<path d="M8 16h32M12 24h28M8 32h30" stroke="var(--cl)" stroke-width="4" stroke-linecap="round"/>',wind:'<path d="M6 18h24a5 5 0 1 0-5-5M6 26h32a5 5 0 1 1-5 5M6 34h16" stroke="var(--num)" stroke-width="3.500" stroke-linecap="round" fill="none"/>'};
+const icon=a=>`<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[a]||CL}</svg>`;
+let wx=LS.get('mt-wx',null), wxBusy=false, wxErr='', wxCan=true;
+const wxCity=()=>S.view==='drive'&&tour()?.city&&!tour().demo?tour().city:LS.get('mt-wxcity','')||LS.get('mt-city','')||Object.values(T).find(t=>!t.demo&&t.city)?.city||'';
+const num=v=>v==null||v===''||!isFinite(v)?null:Math.round(+v);
+const today=()=>new Date().toLocaleDateString('de-DE');
+function wxTips(d){const o=[];if(d.min!=null&&d.min<=2)o.push('Glätte möglich, vor allem früh morgens.');if(d.regen!=null&&d.regen>=60)o.push('Regenkleidung einpacken.');if(d.wind!=null&&d.wind>=50)o.push('Starker Wind: Leere Behälter können umkippen.');if(d.max!=null&&d.max>=28)o.push('Heiß: genug trinken.');return o}
+function wxHtml(small){const c=wxCity(),d=wx&&wx.city===c?wx:null,old=d&&(d.tag!==today()||Date.now()-d.t>108e5);
+  if(small)return d&&d.tag===today()?`<section class="wx s" aria-label="Wetter">${icon(d.art)}<p><strong>${d.temp!=null?d.temp+' °C, ':''}${esc(ART[d.art])}</strong> <span class="soft">Stand ${esc(d.um)} Uhr</span>${wxTips(d).map(t=>'<br>'+esc(t)).join('')}</p></section>`:'';
+  const head=`<div class="hd"><h2 style="font-size:22px">${c?esc(c):'Wetter'}</h2>${wxCan?`<button data-a="wxort">${c?'Ort ändern':'Ort eingeben'}</button>`:''}</div>`;
+  const body=!d?`<p class="soft">${!wxCan?'Das Wetter lässt sich nur laden, wenn du die App angemeldet in Claude öffnest.':c?'Noch kein Wetter geladen.':'Gib deinen Ort ein, dann erscheint hier das Wetter für heute.'}</p>`:
+   `<div class="now">${icon(d.art)}<b>${d.temp!=null?d.temp+'°':'–'}</b><div><strong>${esc(ART[d.art])}</strong><p class="soft">${[d.min!=null&&d.max!=null?`${d.min}° bis ${d.max}°`:'',d.regen!=null?`Regen ${d.regen} %`:'',d.wind!=null?`Böen ${d.wind} km/h`:''].filter(Boolean).join(' · ')}</p></div></div>
+   ${d.std.length?`<div class="hrs">${d.std.map(h=>`<div>${esc(h.h)} Uhr${icon(h.a)}<b>${h.t}°</b></div>`).join('')}</div>`:''}
+   ${d.warn?`<p class="note">${esc(d.warn)}</p>`:''}${wxTips(d).map(t=>`<p class="note">${esc(t)}</p>`).join('')}
+   <p class="soft">${old?'Veraltet, geladen':'Geladen'} ${d.tag===today()?'heute':'am '+esc(d.tag)} um ${esc(d.um)} Uhr · <a href="https://open-meteo.com/">Wetterdaten von Open-Meteo.com</a> · <a href="https://www.wetter.com/">wetter.com öffnen</a></p>`;
+  return `<section class="wx" id="wx" aria-label="Wetter">${head}${body}${wxErr?`<p class="note" role="alert">${esc(wxErr)}</p>`:''}${wxCan&&c?`<button class="${d&&!old?'quiet':'main'}" data-a="wx" ${wxBusy?'disabled':''}>${wxBusy?'Wetter wird gesucht …':d?'Aktualisieren':'Wetter laden'}</button>`:''}</section>`}
+const wxDraw=()=>{const e=$('wx');if(e)e.outerHTML=wxHtml()};
+const get=async u=>JSON.parse(await N('get',u));
+const wmo=c=>c===0?'sonne':c<=2?'heiter':c===3?'wolken':c<=48?'nebel':c>=95?'gewitter':(c>=71&&c<=77)||c===85||c===86?'schnee':c>=51?'regen':'wolken';
+async function locate(c){const g=LS.get('mt-geo',null);if(g?.city===c)return g;const plz=(c.match(/\b\d{5}\b/)||[])[0],ort=c.replace(/\b\d{5}\b/,'').split(',')[0].trim();
+  for(const q of [plz,ort])if(q){const a=(await get('https://geocoding-api.open-meteo.com/v1/search?count=10&language=de&countryCode=DE&name='+encodeURIComponent(q))).results||[];
+    const p=(q===ort&&plz&&a.find(z=>z.postcodes?.includes(plz)))||a[0];if(p){const o={city:c,lat:p.latitude,lon:p.longitude};LS.set('mt-geo',o);return o}}
+  throw{code:'ort'}}
+async function loadWx(){const c=wxCity();if(!c||wxBusy)return;wxBusy=true;wxErr='';wxTry=Date.now();wxDraw();const n=new Date();
+  try{const p=await locate(c),j=await get(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max&timezone=Europe%2FBerlin&forecast_days=2`);
+    const h=j.hourly,k=h.time.findIndex(t=>t>j.current.time),std=[];for(let i=k;k>=0&&i<h.time.length&&std.length<5;i+=2)std.push({h:+h.time[i].slice(11,13),t:num(h.temperature_2m[i]),a:wmo(h.weather_code[i])});
+    wx={city:c,tag:n.toLocaleDateString('de-DE'),um:n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),t:+n,temp:num(j.current.temperature_2m),art:wmo(j.current.weather_code),min:num(j.daily.temperature_2m_min[0]),max:num(j.daily.temperature_2m_max[0]),regen:num(j.daily.precipitation_probability_max[0]),wind:num(j.daily.wind_gusts_10m_max[0]),warn:'',std:std.filter(q=>q.t!=null),url:''};LS.set('mt-wx',wx)}
+  catch(e){wxErr=e.code==='ort'?'Dieser Ort wurde nicht gefunden. Prüfe PLZ und Schreibweise.':'Das Wetter konnte nicht geladen werden. Prüfe deine Internetverbindung.'}
+  wxBusy=false;if(S.view==='drive'&&!dlg.open)render();else wxDraw()}
+let wxTry=0;function wxFresh(){const c=wxCity();if(c&&Date.now()-wxTry>6e4&&!(wx?.city===c&&wx.tag===today()&&Date.now()-wx.t<18e5))loadWx()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wxFresh()});
+
+/* ---------- Ansichten ---------- */
+function render(){modeBtn();
+  if(S.view==='drive'&&!tour())S.view='home';
+  if(S.view==='edit'&&!S.draft)S.view='home';
+  $('home').hidden=S.view==='home';$('truck').toggleAttribute('hidden',S.view!=='home');document.querySelector('main').style.marginTop=S.view==='home'?'22px':'';$('prog').hidden=S.view!=='drive';dock.hidden=S.view==='home';
+  ({home:vHome,drive:vDrive,edit:vEdit})[S.view]();keep();N('awake',S.view==='drive').catch(()=>{});if(S.view!=='edit')setTimeout(wxFresh)}
+
+function vHome(){
+  $('title').textContent='Meine Touren';
+  const l=Object.values(T).sort((a,b)=>a.name.localeCompare(b.name,'de',{numeric:true}));
+  app.innerHTML=wxHtml()+(dbNote?`<p class="note">${esc(dbNote)}</p>`:'')+(l.length?`<div class="list">${l.map(t=>{const x=stats(t);return `<section class="tour"><div><h2>${esc(t.name)}</h2><p class="soft">${esc(t.kind)}, ${esc(t.city)} · ${segs(t).length} Straßen, ${beh(x.bins)}${t.demo?' · erfundenes Beispiel, wird nicht gespeichert':''}</p>${x.hand?`<div class="mini" style="margin-top:10px"><i style="width:${100*x.hand/x.all}%"></i></div>`:''}${t.last?`<p class="soft">Zuletzt gefahren: ${esc(t.last)}</p>`:''}</div><div class="row"><button class="main" data-a="drive" data-id="${esc(t.id)}">${x.hand===0?'Tour starten':x.hand===x.all?'Ergebnis ansehen':'Weiterfahren ('+x.hand+' von '+x.all+')'}</button><button class="quiet" data-a="edit" data-id="${esc(t.id)}">Bearbeiten</button><button class="quiet" data-a="del" data-id="${esc(t.id)}">Löschen</button></div></section>`}).join('')}</div>`
+   :`<div class="sign"><h2>Tour anlegen</h2><p>Plan abfotografieren oder Straßen einfügen, kurz prüfen, losfahren.</p></div>`)+
+  (S.draft?`<button class="big" data-a="resume">Angefangenen Plan weiter bearbeiten</button>`:'')+
+  `<button class="big go" data-a="new">Neue Tour</button>`+(l.some(t=>t.demo)?'':`<button class="quiet" data-a="demo">Beispieltour ausprobieren</button>`)}
+
+function vDrive(){
+  const t=tour(),g=segs(t),x=stats(t),k=curSeg(t),c=g[k],o=open(t,c),fin=x.hand===x.all,nx=nextOpen(t,k);
+  $('title').textContent=t.name;
+  $('bar').firstElementChild.style.width=(x.all?100*x.hand/x.all:0)+'%';
+  $('ptext').textContent=`${x.hand} von ${x.all} Hausnummern, ${x.done} von ${x.bins} Behältern geleert`;
+  const [nm,...ort]=c.s.split(',');
+  app.innerHTML=(fin?`<div class="sign"><h2>Tour fertig</h2><p>${x.done} von ${x.bins} Behältern geleert, ${x.pr.length} ${x.pr.length===1?'Meldung':'Meldungen'}.</p></div>
+    ${x.pr.length?`<section><h3 style="font-size:24px">Meldungen</h3>${x.pr.map(p=>`<p>${esc(p.s)} ${esc(p.nr)}: ${esc(st(t,p).p)}</p>`).join('')}</section>`:''}
+    <div class="row"><button class="main" data-a="report">Bericht kopieren</button><button data-a="reset">Für nächstes Mal zurücksetzen</button></div>`:'')+
+  `<div class="sign"${fin?' hidden':''}><h2>${esc(nm)}</h2><p>${ort.length?esc(ort.join(','))+' · ':''}${o.length?`noch ${o.length} ${o.length===1?'Hausnummer':'Hausnummern'}, ${beh(sum(o))}`:'Straße fertig'}</p></div>
+  ${fin?'':wxHtml(true)}<div class="plates">${c.n.map(p=>{const z=st(t,p);return `<button class="pl ${z?z.p?'pr':'ok':''} ${String(p.nr).length>4?'long':''}" data-a="hit" data-i="${esc(p.i)}" aria-pressed="${!!z}"><b>${esc(p.nr||'?')}</b><span>${z?z.p?'Meldung':'geleert':beh(+p.c)}</span></button>`}).join('')}</div>
+  <div class="acts"><button class="main" data-a="allseg" ${o.length?'':'disabled'}>Ganze Straße geleert</button><button data-a="prob" class="${prob?'on':''}" aria-pressed="${prob}">${prob?'Jetzt Hausnummer antippen':'Problem melden'}</button></div>
+  <section><h3 style="font-size:24px;margin-bottom:8px">Strecke</h3><ol class="route">${g.map((s,j)=>{const q=open(t,s).length;return `<li class="${j===k?'cur':q?'':'fin'}"><button data-a="seg" data-k="${j}"><span>${esc(s.s)}</span><span>${q?beh(sum(open(t,s))):'fertig'}</span></button></li>`}).join('')}</ol></section>
+  <p class="soft">Google Maps plant für Autos. Durchfahrtshöhe, Gewicht und enge Straßen für das Müllfahrzeug bitte selbst beachten.</p>`;
+  const target=o.length?k:nx, rest=[];
+  if(target>=0){let j=target;for(let n=0;n<4;n++){rest.push(j);const y=nextOpen(t,j);if(y<0||rest.includes(y))break;j=y}}
+  dock.firstElementChild.innerHTML=target<0?`<button data-a="home">Zurück zu den Touren</button>`:
+   `<a class="btn go big" target="_blank" rel="noopener" href="${esc(navUrl(segAddr(t,g[target])))}">Navigation starten</a>`+
+   (rest.length>1?`<a class="btn big" target="_blank" rel="noopener" href="${esc(navUrl(segAddr(t,g[rest.at(-1)]),rest.slice(0,-1).map(j=>segAddr(t,g[j]))))}">Nächste ${rest.length} Straßen</a>`:'')}
+
+function vEdit(){
+  const d=S.draft;$('title').textContent=d.id?'Tour bearbeiten':'Neue Tour';
+  const qs=d.b.flatMap(b=>b.n).filter(n=>n.q).length, cnt=d.b.flatMap(b=>b.n);
+  app.innerHTML=`<section class="box"><h2 style="font-size:26px">Plan einlesen</h2>
+   <button class="big main" data-a="photo" ${busy?'disabled':''}>${busy?esc(busy):'Tourenplan scannen'}</button><button data-a="pick" ${busy?'disabled':''}>Foto auswählen</button><p class="soft">Mehrere Seiten sind möglich. Der Plan wird direkt auf dem iPhone gelesen und nirgendwo hochgeladen.</p>
+   ${msg?`<p class="note" role="alert">${esc(msg)}</p>`:''}
+   <label for="paste">Oder Text einfügen, eine Straße pro Zeile<textarea id="paste" rows="4" placeholder="Lindenstraße 12 (3)&#10;Am Markt: 1, 3, 5a (2)&#10;Schulweg 4 2 Behälter">${esc(d.paste)}</textarea></label>
+   <button data-a="paste">Text übernehmen</button></section>
+  <section style="display:grid;gap:12px"><h2 style="font-size:26px">Tour</h2><div class="two">
+   <label for="dname">Name der Tour<input id="dname" data-f="name" value="${esc(d.name)}" placeholder="z. B. Montag Nord" autocomplete="off"></label>
+   <label for="dcity">PLZ und Ort<input id="dcity" data-f="city" value="${esc(d.city)}" placeholder="Braucht die Navigation" autocomplete="off"></label>
+   <label for="dkind">Abfallart<select id="dkind" data-f="kind">${KINDS.map(k=>`<option${k===d.kind?' selected':''}>${k}</option>`).join('')}</select></label></div></section>
+  <section style="display:grid;gap:14px"><div><h2 style="font-size:26px">Straßen in Fahrreihenfolge</h2><p class="soft">${cnt.length?`${d.b.length} Straßen, ${cnt.length} Hausnummern, ${beh(sum(cnt))}.`:'Noch keine Straßen.'} Liegt eine Straße in einem anderen Ort, schreib ihn mit Komma dahinter.</p></div>
+   ${qs?`<p class="note">${qs} ${qs===1?'Eintrag ist':'Einträge sind'} unsicher und orange markiert. Bitte mit dem Plan vergleichen.</p>`:''}
+   ${d.b.map((b,x)=>`<div class="blk"><div class="top"><input id="s${x}" aria-label="Straße" data-b="${x}" value="${esc(b.s)}" placeholder="Straße"><button data-a="up" data-b="${x}" aria-label="Straße nach oben" ${x?'':'disabled'}>↑</button><button data-a="down" data-b="${x}" aria-label="Straße nach unten" ${x<d.b.length-1?'':'disabled'}>↓</button><button data-a="rmb" data-b="${x}" aria-label="Straße entfernen">✕</button></div>
+    ${b.n.map((n,y)=>`<div class="n${n.q?' q':''}"><label>Hausnummer<input id="n${x}-${y}" data-b="${x}" data-n="${y}" data-f="nr" value="${esc(n.nr)}" autocomplete="off"></label><label>Behälter<input id="c${x}-${y}" data-b="${x}" data-n="${y}" data-f="c" value="${esc(n.c)}" inputmode="numeric" autocomplete="off"></label><button data-a="rmn" data-b="${x}" data-n="${y}" aria-label="Hausnummer entfernen">✕</button></div>`).join('')}
+    <button class="quiet" data-a="addn" data-b="${x}">Hausnummer hinzufügen</button></div>`).join('')}
+   <button data-a="addb">Straße hinzufügen</button></section>`;
+  dock.firstElementChild.innerHTML=`<button class="quiet" data-a="cancel">Verwerfen</button><button class="main" data-a="save">Tour speichern</button>`}
+
+function toast(t,fn){undo=fn;$('toast').firstElementChild.textContent=t;$('toast').lastElementChild.hidden=!fn;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,6000)}
+function ask(h,p,btns){dlg.innerHTML=`<h2 style="font-size:24px">${esc(h)}</h2>${p?`<p style="margin-top:8px">${esc(p)}</p>`:''}<div>${btns.map((b,j)=>`<button data-j="${j}">${esc(b[0])}</button>`).join('')}<button class="quiet" data-j="x">Abbrechen</button></div>`;
+  dlg.onclick=e=>{const j=e.target.dataset?.j;if(j==null)return;dlg.close();btns[j]?.[1]()};dlg.showModal()}
+function mark(t,ids,val,txt){const before=JSON.stringify(t.st||{}),k=curSeg(t),oc=S.cur;t.st={...(t.st||{})};S.cur=k;
+  for(const i of ids)val?t.st[i]=val:delete t.st[i];
+  const left=open(t,segs(t)[k]).length;
+  if(val&&!left){const n=nextOpen(t,k);if(n>=0)S.cur=n;else t.last=new Date().toLocaleDateString('de-DE');scrollTo(0,0);txt=(n<0?'Letzte Straße fertig':segs(t)[k].s+' fertig')}
+  touch(t);render();if(txt)toast(txt,()=>{t.st=JSON.parse(before);S.cur=oc??k;touch(t);render()})}
+const blank=()=>({id:null,name:'',city:LS.get('mt-city',''),kind:KINDS[0],b:[],paste:''});
+function addBlocks(l){for(const b of l){const e=S.draft.b.at(-1);e&&e.s.toLowerCase()===b.s.toLowerCase()?e.n.push(...b.n):S.draft.b.push(b)}}
+
+/* ---------- Plan scannen (Texterkennung auf dem iPhone) ---------- */
+function toLines(page){const rows=[];
+  for(const w of [...page].sort((a,b)=>a.y+a.h/2-b.y-b.h/2)){const m=w.y+w.h/2,z=rows.find(q=>Math.abs(q.m-m)<.55*Math.min(q.h,w.h));
+    if(z){z.w.push(w);z.m=z.w.reduce((n,q)=>n+q.y+q.h/2,0)/z.w.length}else rows.push({m,h:w.h,w:[w]})}
+  return rows.sort((a,b)=>a.m-b.m).map(z=>{z.w.sort((a,b)=>a.x-b.x);let t='';z.w.forEach((w,i)=>{const p=z.w[i-1];t+=(i?w.x-p.x-p.w>.7*w.h?'\t':' ':'')+w.t});return{t,c:Math.min(...z.w.map(w=>w.c))}})}
+function readPages(pages){const out=[];let last='';
+  for(const p of pages)for(const l of toLines(p)){const num=/^\d/.test(l.t.trim())&&!/\p{L}{2}/u.test(l.t);
+    const b=parseText(num&&last?last+' '+l.t.trim().replace(/^(\d+\s?[a-z]?(?:\s?[-–\/]\s?\d+\s?[a-z]?)?)\t+(\d+)$/i,'$1 ($2)'):l.t);
+    for(const g of b){if(l.c<.5)g.n.forEach(n=>n.q=true);last=g.s;const e=out.at(-1);
+      if(e&&e.s.toLowerCase()===g.s.toLowerCase()){if(e.n.length===1&&!e.n[0].nr)e.n=[];e.n.push(...g.n)}else out.push(g)}}
+  return out}
+async function scan(cmd){const d=S.draft;if(!d||busy)return;msg='';busy='Plan wird gelesen …';vEdit();
+  try{const l=readPages(await N(cmd));if(S.draft!==d)return;addBlocks(l);msg=l.length?'Eingelesen. Vergleiche die Liste unten mit deinem Plan, bevor du speicherst.':'Es wurden keine Straßen gefunden. Versuch es näher und bei mehr Licht.'}
+  catch(e){msg=e.code==='abgebrochen'?'':e.code==='kamera'?'Die Kamera ist nicht verfügbar. Erlaube sie in den iPhone-Einstellungen oder wähle ein Foto aus.':'Das Einlesen hat nicht geklappt. Bitte noch einmal versuchen.'}
+  finally{busy='';keep();if(S.view==='edit')vEdit()}}
+
+/* ---------- Aktionen ---------- */
+const A={
+ mode(){document.documentElement.dataset.mode=dark()?'light':'dark';LS.set('mt-mode',dark()?'dark':'light');modeBtn()},
+ wx(){loadWx(true)},
+ wxort(){const c=wxCity();dlg.innerHTML=`<h2 style="font-size:24px">Ort fürs Wetter</h2><div><label for="wxin">PLZ und Ort<input id="wxin" value="${esc(c)}" autocomplete="off"></label><button class="main" data-j="ok">Wetter anzeigen</button><button class="quiet" data-j="x">Abbrechen</button></div>`;dlg.onclick=e=>{const j=e.target.dataset?.j;if(!j)return;const v=$('wxin').value.trim();dlg.close();if(j==='ok'&&v){LS.set('mt-wxcity',v);loadWx(true)}};dlg.showModal()},
+ home(){S.view='home';prob=false;render();scrollTo(0,0)},
+ new(){const go=()=>{S.draft=blank();S.view='edit';msg='';render();scrollTo(0,0)};S.draft?ask('Neu anfangen?','Der angefangene Plan geht dabei verloren.',[['Neu anfangen',go]]):go()},
+ resume(){S.view='edit';render()},
+ demo(){const b=parseText('Lindenstraße 1, 3 (2), 5, 7a, 9 (3), 11\nAm Alten Markt 2 (4), 4, 6-8 (6)\nSchulweg 1 (5), 2, 3, 4 (2)\nGartenstraße 10, 12, 14 (2), 16, 18\nMühlengasse 1 (2), 2');
+   T.demo={id:'demo',demo:true,name:'Beispieltour',city:'Musterstadt',kind:'Restmüll',stops:b.flatMap(x=>x.n.map(n=>({i:n.i,s:x.s,nr:n.nr,c:n.c}))),st:{}};T.demo.stops.slice(0,3).forEach(p=>T.demo.st[p.i]={t:1});S.id='demo';S.cur=null;S.view='drive';render()},
+ drive(e){S.id=e.id;S.cur=null;S.view='drive';render();scrollTo(0,0)},
+ edit(e){const t=T[e.id];const go=()=>{S.draft={id:t.id,name:t.name,city:t.city,kind:t.kind,paste:'',b:segs(t).map(g=>({s:g.s,n:g.n.map(p=>({i:p.i,nr:p.nr,c:p.c}))}))};S.view='edit';msg='';render();scrollTo(0,0)};S.draft&&S.draft.id!==t.id?ask('Anderen Plan verwerfen?','Du hast noch einen angefangenen Plan.',[['Verwerfen und bearbeiten',go]]):go()},
+ del(e){const t=T[e.id];ask(`${t.name} löschen?`,'Die Tour wird endgültig gelöscht.',[['Löschen',()=>{delete T[t.id];if(!t.demo){keep()}render()}]])},
+ seg(e){S.cur=+e.k;render();scrollTo(0,0)},
+ prob(){prob=!prob;render()},
+ hit(e){const t=tour(),z=st(t,{i:e.i}),p=t.stops.find(p=>p.i===e.i);
+   if(prob||z?.p)ask(`${p.s} ${p.nr}`,'',[...REASONS.map(r=>[r,()=>{prob=false;mark(t,[e.i],{t:Date.now(),p:r},'Meldung gespeichert')}]),...(z?[['Wieder auf offen setzen',()=>{prob=false;mark(t,[e.i],null)}]]:[])]);
+   else mark(t,[e.i],z?null:{t:Date.now()})},
+ allseg(){const t=tour(),g=segs(t)[curSeg(t)];mark(t,open(t,g).map(p=>p.i),{t:Date.now()},g.s+' fertig')},
+ reset(){const t=tour();ask('Tour zurücksetzen?','Alle Hausnummern sind dann wieder offen, Meldungen werden gelöscht.',[['Zurücksetzen',()=>{t.st={};S.cur=null;touch(t);A.home()}]])},
+ async report(){const t=tour(),x=stats(t);const s=`${t.name} (${t.kind}), ${t.last||new Date().toLocaleDateString('de-DE')}\n${x.done} von ${x.bins} Behältern geleert\n`+(x.pr.length?'Meldungen:\n'+x.pr.map(p=>`- ${p.s} ${p.nr}: ${st(t,p).p}`).join('\n'):'Keine Meldungen');
+   try{await N('copy',s);toast('Bericht kopiert')}catch{ask('Bericht',s,[])}},
+ undo(){const f=undo;undo=null;$('toast').hidden=true;f?.()},
+ photo(){scan('scan')}, pick(){scan('pick')},
+ paste(){const l=parseText(S.draft.paste||'');if(!l.length){msg='Füge zuerst Text ein.';return vEdit()}addBlocks(l);S.draft.paste='';msg='Übernommen. Bitte die Liste unten kurz prüfen.';render()},
+ up(e){const b=S.draft.b,x=+e.b;[b[x-1],b[x]]=[b[x],b[x-1]];render()},
+ down(e){const b=S.draft.b,x=+e.b;[b[x+1],b[x]]=[b[x],b[x+1]];render()},
+ rmb(e){const b=S.draft.b,x=+e.b,[o]=b.splice(x,1);render();toast((o.s||'Straße')+' entfernt',()=>{b.splice(x,0,o);render()})},
+ rmn(e){const n=S.draft.b[e.b].n,y=+e.n,[o]=n.splice(y,1);render();toast('Hausnummer entfernt',()=>{n.splice(y,0,o);render()})},
+ addn(e){const n=S.draft.b[e.b].n;n.push({i:uid(),nr:'',c:1});render();$(`n${e.b}-${n.length-1}`).focus()},
+ addb(){S.draft.b.push({s:'',n:[{i:uid(),nr:'',c:1}]});render();$('s'+(S.draft.b.length-1)).focus()},
+ cancel(){ask('Änderungen verwerfen?','',[['Verwerfen',()=>{S.draft=null;A.home()}]])},
+ save(){const d=S.draft,b=d.b.filter(x=>x.s.trim()&&x.n.length);
+   const miss=busy?'Warte, bis das Foto eingelesen ist.':!b.length?'Trag mindestens eine Straße ein.':!d.city.trim()?'Trag PLZ und Ort ein, sonst findet die Navigation die Straßen nicht.':'';
+   if(miss)return ask('Noch nicht fertig',miss,[]);
+   const id=d.id||uid(),old=T[id]||{};T[id]={...old,id,name:d.name.trim()||'Tour '+(Object.values(T).filter(t=>!t.demo).length+1),city:d.city.trim(),kind:d.kind,stops:b.flatMap(x=>x.n.map(n=>({i:n.i,s:x.s.trim(),nr:String(n.nr).trim(),c:Math.max(1,parseInt(n.c)||1)}))),st:old.st||{}};
+   LS.set('mt-city',d.city.trim());S.draft=null;msg='';touch(T[id]);A.home();toast('Tour gespeichert')}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset)});
+app.addEventListener('input',e=>{const x=e.target,d=S.draft,s=x.dataset;if(!d)return;
+  if(x.id==='paste')d.paste=x.value;else if(s.n!=null){const n=d.b[s.b].n[s.n];n[s.f]=x.value;if(n.q){n.q=false;x.closest('.n').classList.remove('q')}}
+  else if(s.b!=null)d.b[s.b].s=x.value;else if(s.f)d[s.f]=x.value;keep()});
+
+/* ---------- Start ---------- */
+{const s=LS.get('mt-ui',null);if(s)S={...S,...s};render()}
+}
+</script></body></html>
